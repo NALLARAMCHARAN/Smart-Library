@@ -1,24 +1,42 @@
 name: Build Smart Library APK
+
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-      - run: flutter create --platforms=android --org com.smartlibrary .\n      - run: flutter pub get
-      - run: flutter analyze
+
+      - name: Create Android platform
+        run: flutter create --platforms=android --org com.smartlibrary .
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze project
+        run: flutter analyze
         continue-on-error: true
-      - run: flutter build apk --release
-      - uses: actions/upload-artifact@v4
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: SmartLibrary-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
